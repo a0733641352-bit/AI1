@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>שעון עולמי אופליין</title>
+    <!-- שימוש ב-Tailwind CSS לעיצוב מודרני ורספונסיבי -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            700: '#075985',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- אייקונים מודרניים של Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* פונטים ועיצובים מותאמים אישית לשעון האנלוגי */
+        @import url('https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700;800&family=Share+Tech+Mono&display=swap');
+        
+        body {
+            font-family: 'Assistant', sans-serif;
+        }
+        .digital-font {
+            font-family: 'Share Tech Mono', monospace;
+        }
+        /* תנועה חלקה למחוגי השעון */
+        .clock-hand {
+            transition: transform 0.1s cubic-bezier(0.4, 2.08, 0.55, 0.44);
+            transform-origin: 50% 50%;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-300">
+
+    <div class="max-w-7xl mx-auto p-4 md:p-6 lg:p-8">
+        
+        <!-- סרגל ניווט עליון -->
+        <header class="flex flex-col md:flex-row justify-between items-center gap-4 mb-8 pb-6 border-b border-slate-200 dark:border-slate-800">
+            <div class="flex items-center gap-3">
+                <div class="p-3 bg-brand-500 text-white rounded-2xl shadow-lg shadow-brand-500/20">
+                    <i data-lucide="globe" class="w-8 h-8"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">שעון עולמי אופליין</h1>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">ניהול, מעקב והמרת זמנים מכל העולם - ללא צורך באינטרנט</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <!-- כפתור שינוי ערכת נושא (בהיר/כהה) -->
+                <button id="themeToggle" class="p-3 rounded-xl bg-slate-200 dark:bg-slate-900 hover:bg-slate-300 dark:hover:bg-slate-800 transition-colors" title="שינוי מצב תצוגה">
+                    <i data-lucide="sun" class="w-5 h-5 hidden dark:block text-amber-400"></i>
+                    <i data-lucide="moon" class="w-5 h-5 block dark:hidden text-slate-700"></i>
+                </button>
+                
+                <!-- תגיות חיווי סטטוס אופליין -->
+                <div class="flex items-center gap-2 px-4 py-2 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-xl text-sm font-semibold border border-emerald-500/20">
+                    <span class="w-2.5 h-2.5 bg-emerald-500 rounded-full animate-pulse"></span>
+                    מצב אופליין פעיל
+                </div>
+            </div>
+        </header>
+
+        <!-- אזור התוכן הראשי -->
+        <main class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- טור שמאל: שעון מקומי גדול וכלי עזר -->
+            <section class="lg:col-span-5 flex flex-col gap-6">
+                
+                <!-- כרטיס השעון המקומי -->
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-xl border border-slate-100 dark:border-slate-800/50 flex flex-col items-center justify-center relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-brand-500/5 rounded-full blur-3xl"></div>
+                    
+                    <span class="text-xs font-bold uppercase tracking-wider text-brand-500 bg-brand-500/10 px-3 py-1 rounded-full mb-4">מיקום מקומי נוכחי</span>
+                    
+                    <!-- שעון אנלוגי מעוצב ב-SVG -->
+                    <div class="w-48 h-48 md:w-56 md:h-56 relative my-4">
+                        <svg class="w-full h-full" viewBox="0 0 200 200">
+                            <!-- רקע השעון -->
+                            <circle cx="100" cy="100" r="95" class="fill-slate-50 dark:fill-slate-950 stroke-slate-200 dark:stroke-slate-800" stroke-width="6"/>
+                            <!-- שנתות שעה -->
+                            <g class="stroke-slate-400 dark:stroke-slate-600" stroke-width="2" stroke-linecap="round">
+                                <line x1="100" y1="12" x2="100" y2="20" />
+                                <line x1="188" y1="100" x2="180" y2="100" />
+                                <line x1="100" y1="188" x2="100" y2="180" />
+                                <line x1="12" y1="100" x2="20" y2="100" />
+                            </g>
+                            <!-- מחוגים -->
+                            <!-- שעה -->
+                            <line id="analogHour" x1="100" y1="100" x2="100" y2="55" class="clock-hand stroke-slate-800 dark:stroke-slate-100" stroke-width="6" stroke-linecap="round"/>
+                            <!-- דקה -->
+                            <line id="analogMin" x1="100" y1="100" x2="100" y2="35" class="clock-hand stroke-slate-600 dark:stroke-slate-300" stroke-width="4" stroke-linecap="round"/>
+                            <!-- שנייה -->
+                            <line id="analogSec" x1="100" y1="100" x2="100" y2="25" class="clock-hand stroke-rose-500" stroke-width="2" stroke-linecap="round"/>
+                            <!-- נקודת מרכז -->
+                            <circle cx="100" cy="100" r="5" class="fill-rose-500"/>
+                        </svg>
+                    </div>
+
+                    <!-- תצוגה דיגיטלית -->
+                    <div class="text-center mt-2">
+                        <div id="localDigitalTime" class="digital-font text-4xl md:text-5xl font-bold tracking-widest text-slate-950 dark:text-white">00:00:00</div>
+                        <div id="localDate" class="text-slate-500 dark:text-slate-400 mt-2 font-medium">טוען תאריך...</div>
+                        <div id="localTimezone" class="text-xs text-slate-400 dark:text-slate-500 mt-1">טוען אזור זמן...</div>
+                    </div>
+                </div>
+
+                <!-- תפריט ניווט פנימי לכלים (שעון עצר / טיימר) -->
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-xl border border-slate-100 dark:border-slate-800/50">
+                    <div class="flex border-b border-slate-100 dark:border-slate-800 pb-3 mb-4">
+                        <button onclick="switchUtilityTab('stopwatch')" id="btnTabStopwatch" class="flex-1 py-2 text-center font-bold text-brand-500 border-b-2 border-brand-500 transition-all">שעון עצר</button>
+                        <button onclick="switchUtilityTab('timer')" id="btnTabTimer" class="flex-1 py-2 text-center font-bold text-slate-400 dark:text-slate-500 border-b-2 border-transparent hover:text-slate-600 dark:hover:text-slate-300 transition-all">טיימר</button>
+                    </div>
+
+                    <!-- כלי שעון עצר (סטופר) -->
+                    <div id="stopwatchSection" class="block">
+                        <div class="text-center">
+                            <div id="stopwatchDisplay" class="digital-font text-4xl font-bold text-slate-900 dark:text-white mb-6">00:00:00.00</div>
+                            <div class="flex justify-center gap-3">
+                                <button onclick="toggleStopwatch()" id="stopwatchBtn" class="px-6 py-2.5 bg-brand-500 hover:bg-brand-600 text-white font-bold rounded-xl shadow-lg shadow-brand-500/20 transition-all flex items-center gap-2">
+                                    <i data-lucide="play" class="w-4 h-4"></i> להתחלה
+                                </button>
+                                <button onclick="lapStopwatch()" id="stopwatchLapBtn" class="px-4 py-2.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 font-semibold rounded-xl transition-all" disabled>
+                                    סיבוב
+                                </button>
+                                <button onclick="resetStopwatch()" class="px-4 py-2.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 font-semibold rounded-xl transition-all">
+                                    איפוס
+                                </button>
+                            </div>
+                            <!-- רשימת סיבובים -->
+                            <div id="stopwatchLaps" class="mt-4 max-h-32 overflow-y-auto text-sm space-y-1 divide-y divide-slate-100 dark:divide-slate-800/50 pr-2">
+                                <!-- סיבובים יוצגו פה -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- כלי טיימר (ספירה לאחור) -->
+                    <div id="timerSection" class="hidden">
+                        <div class="text-center">
+                            <!-- הגדרת טיימר -->
+                            <div id="timerSetup" class="flex items-center justify-center gap-2 mb-6">
+                                <div class="flex flex-col">
+                                    <span class="text-xs text-slate-400 mb-1">שעות</span>
+                                    <input type="number" id="timerHours" min="0" max="23" value="0" class="w-14 p-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-center font-bold text-lg focus:outline-none focus:border-brand-500">
+                                </div>
+                                <span class="text-xl font-bold mt-4">:</span>
+                                <div class="flex flex-col">
+                                    <span class="text-xs text-slate-400 mb-1">דקות</span>
+                                    <input type="number" id="timerMinutes" min="0" max="59" value="5" class="w-14 p-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-center font-bold text-lg focus:outline-none focus:border-brand-500">
+                                </div>
+                                <span class="text-xl font-bold mt-4">:</span>
+                                <div class="flex flex-col">
+                                    <span class="text-xs text-slate-400 mb-1">שניות</span>
+                                    <input type="number" id="timerSeconds" min="0" max="59" value="0" class="w-14 p-2 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg text-center font-bold text-lg focus:outline-none focus:border-brand-500">
+                                </div>
+                            </div>
+
+                            <!-- תצוגת הרצה של הטיימר -->
+                            <div id="timerRunningDisplay" class="hidden text-center mb-6">
+                                <div id="timerCountdown" class="digital-font text-4xl font-bold text-slate-900 dark:text-white">00:05:00</div>
+                                <div class="w-full bg-slate-200 dark:bg-slate-800 h-2 rounded-full mt-3 overflow-hidden">
+                                    <div id="timerProgress" class="bg-brand-500 h-full w-full transition-all duration-1000"></div>
+                                </div>
+                            </div>
+
+                            <div class="flex justify-center gap-3">
+                                <button onclick="toggleTimer()" id="timerStartBtn" class="px-6 py-2.5 bg-brand-500 hover:bg-brand-600 text-white font-bold rounded-xl shadow-lg shadow-brand-500/20 transition-all flex items-center gap-2">
+                                    <i data-lucide="play" class="w-4 h-4"></i> התחלה
+                                </button>
+                                <button onclick="resetTimer()" id="timerResetBtn" class="px-6 py-2.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 font-semibold rounded-xl transition-all hidden">
+                                    ביטול
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- טור ימין: רשת שעונים עולמית וממיר פגישות -->
+            <section class="lg:col-span-7 flex flex-col gap-6">
+                
+                <!-- רשת השעונים העולמית -->
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-xl border border-slate-100 dark:border-slate-800/50">
+                    <div class="flex justify-between items-center mb-6">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="clock" class="text-brand-500 w-5 h-5"></i>
+                            <h2 class="text-xl font-bold">מעקב ערים בעולם</h2>
+                        </div>
+                        
+                        <!-- כפתור לפתיחת תפריט הוספת עיר -->
+                        <div class="relative">
+                            <button onclick="toggleCityDropdown()" class="px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white font-bold text-sm rounded-xl flex items-center gap-2 shadow-md shadow-brand-500/10 transition-all">
+                                <i data-lucide="plus" class="w-4 h-4"></i> הוספת עיר
+                            </button>
+                            
+                            <!-- תפריט הוספה נפתח -->
+                            <div id="cityDropdown" class="hidden absolute left-0 md:right-0 mt-2 w-72 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl shadow-2xl z-20 overflow-hidden">
+                                <div class="p-3 border-b border-slate-100 dark:border-slate-700">
+                                    <input type="text" id="citySearch" oninput="filterCities()" placeholder="חיפוש עיר..." class="w-full px-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-sm focus:outline-none focus:border-brand-500 text-right">
+                                </div>
+                                <ul id="cityListOptions" class="max-h-60 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-700">
+                                    <!-- אפשרויות ערים ייטענו כאן -->
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- רשת הערים המבוקשות -->
+                    <div id="citiesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- כרטיסי הערים יתווספו כאן דינמית -->
+                    </div>
+                </div>
+
+                <!-- כלי ממיר אזורי זמן (מתכנן פגישות) -->
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-xl border border-slate-100 dark:border-slate-800/50">
+                    <div class="flex items-center gap-2 mb-4">
+                        <i data-lucide="sliders" class="text-brand-500 w-5 h-5"></i>
+                        <h2 class="text-xl font-bold">מתכנן פגישות וממיר אזורי זמן</h2>
+                    </div>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">גרור את הסמן כדי לדמות שעות שונות ולראות את ההפרשים בין הערים שבחרת באופן מיידי.</p>
+
+                    <div class="space-y-6">
+                        <!-- סליידר הזמן המקומי -->
+                        <div class="space-y-2">
+                            <div class="flex justify-between text-sm font-semibold">
+                                <span>זמן מקומי (שעון נוכחי)</span>
+                                <span id="converterLocalTimeText" class="text-brand-500 font-bold">12:00</span>
+                            </div>
+                            <input type="range" id="timeConverterSlider" min="0" max="1439" value="720" oninput="convertTime(this.value)" class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-brand-500">
+                            <div class="flex justify-between text-xs text-slate-400 dark:text-slate-500">
+                                <span>00:00 (חצות)</span>
+                                <span>06:00</span>
+                                <span>12:00 (צהריים)</span>
+                                <span>18:00</span>
+                                <span>23:59</span>
+                            </div>
+                        </div>
+
+                        <!-- תוצאות השוואה לערים הפעילות -->
+                        <div id="converterResults" class="space-y-3 bg-slate-50 dark:bg-slate-950 p-4 rounded-2xl border border-slate-100 dark:border-slate-800/50">
+                            <!-- ערים להשוואה ייטענו דינמית -->
+                        </div>
+                    </div>
+                </div>
+
+            </section>
+
+        </main>
+
+        <!-- כרטיס התראה מובנה למקרה שהטיימר נגמר -->
+        <div id="notificationAlert" class="fixed bottom-6 left-6 right-6 md:left-auto md:w-96 bg-rose-600 text-white rounded-2xl p-4 shadow-2xl transition-all transform translate-y-32 opacity-0 flex items-center gap-4 z-50">
+            <div class="p-2.5 bg-white/10 rounded-xl">
+                <i data-lucide="alarm-clock" class="w-6 h-6 animate-bounce"></i>
+            </div>
+            <div class="flex-1">
+                <h4 class="font-bold">הטיימר הסתיים!</h4>
+                <p class="text-sm opacity-90">הזמן שהגדרת עבר כעת.</p>
+            </div>
+            <button onclick="dismissNotification()" class="p-1 hover:bg-white/10 rounded-lg transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <footer class="mt-12 text-center text-xs text-slate-400 dark:text-slate-600">
+            שעון עולמי אופליין v2.0 • האפליקציה פועלת באופן מקומי לחלוטין ואינה שומרת או משדרת מידע פרטי.
+        </footer>
+    </div>
+
+    <!-- הגדרות לוגיקה וקוד ג'אווה-סקריפט המנהל את כל האתר -->
+    <script>
+        // --- מסד נתונים פנימי של ערים פופולריות בעולם עם אזור הזמן המדויק שלהן ---
+        const ALL_CITIES = [
+            { id: 'jerusalem', name: 'ירושלים', country: 'ישראל', timezone: 'Asia/Jerusalem', flag: '🇮🇱' },
+            { id: 'london', name: 'לונדון', country: 'בריטניה', timezone: 'Europe/London', flag: '🇬🇧' },
+            { id: 'newyork', name: 'ניו יורק', country: 'ארה"ב', timezone: 'America/New_York', flag: '🇺🇸' },
+            { id: 'tokyo', name: 'טוקיו', country: 'יפן', timezone: 'Asia/Tokyo', flag: '🇯🇵' },
+            { id: 'paris', name: 'פריז', country: 'צרפת', timezone: 'Europe/Paris', flag: '🇫🇷' },
+            { id: 'sydney', name: 'סידני', country: 'אוסטרליה', timezone: 'Australia/Sydney', flag: '🇦🇺' },
+            { id: 'dubai', name: 'דובאי', country: 'איחוד האמירויות', timezone: 'Asia/Dubai', flag: '🇦🇪' },
+            { id: 'singapore', name: 'סינגפור', country: 'סינגפור', timezone: 'Asia/Singapore', flag: '🇸🇬' },
+            { id: 'moscow', name: 'מוסקבה', country: 'רוסיה', timezone: 'Europe/Moscow', flag: '🇷🇺' },
+            { id: 'johannesburg', name: 'יוהנסבורג', country: 'דרום אפריקה', timezone: 'Africa/Johannesburg', flag: '🇿🇦' },
+            { id: 'buenosaires', name: 'בואנוס איירס', country: 'ארגנטינה', timezone: 'America/Argentina/Buenos_Aires', flag: '🇦🇷' },
+            { id: 'losangeles', name: 'לוס אנג׳לס', country: 'ארה"ב', timezone: 'America/Los_Angeles', flag: '🇺🇸' },
+            { id: 'bangkok', name: 'בנגקוק', country: 'תאילנד', timezone: 'Asia/Bangkok', flag: '🇹🇭' },
+            { id: 'mumbai', name: 'מומבאי', country: 'הודו', timezone: 'Asia/Kolkata', flag: '🇮🇳' },
+            { id: 'cairo', name: 'קהיר', country: 'מצרים', timezone: 'Africa/Cairo', flag: '🇪🇬' },
+            { id: 'saopaulo', name: 'סאו פאולו', country: 'ברזיל', timezone: 'America/Sao_Paulo', flag: '🇧🇷' }
+        ];
+
+        // רשימת ערים ברירת מחדל שתוצג בהפעלה ראשונה
+        let activeCityIds = ['newyork', 'london', 'tokyo', 'dubai'];
+
+        // --- ניהול מצבי תצוגה (Light/Dark Mode) ---
+        const themeToggleBtn = document.getElementById('themeToggle');
+        themeToggleBtn.addEventListener('click', () => {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            }
+        });
+
+        // אתחול ערכת הנושא השמורה במחשב
+        if (localStorage.getItem('theme') === 'light') {
+            document.documentElement.classList.remove('dark');
+        } else {
+            document.documentElement.classList.add('dark');
+        }
+
+        // --- עדכון שעון מקומי ושעון עולמי בזמן אמת ---
+        function updateClocks() {
+            const now = new Date();
+
+            // עדכון שעון אנלוגי מקומי
+            const seconds = now.getSeconds();
+            const minutes = now.getMinutes();
+            const hours = now.getHours();
+
+            const secDeg = (seconds / 60) * 360;
+            const minDeg = ((minutes + seconds / 60) / 60) * 360;
+            const hourDeg = (((hours % 12) + minutes / 60) / 12) * 360;
+
+            document.getElementById('analogSec').setAttribute('transform', `rotate(${secDeg} 100 100)`);
+            document.getElementById('analogMin').setAttribute('transform', `rotate(${minDeg} 100 100)`);
+            document.getElementById('analogHour').setAttribute('transform', `rotate(${hourDeg} 100 100)`);
+
+            // עדכון שעון דיגיטלי מקומי
+            const localDigitalStr = now.toLocaleTimeString('he-IL', { hour12: false });
+            document.getElementById('localDigitalTime').innerText = localDigitalStr;
+
+            // עדכון תאריך מקומי
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('localDate').innerText = now.toLocaleDateString('he-IL', options);
+            document.getElementById('localTimezone').innerText = `אזור זמן מקומי: ${Intl.DateTimeFormat().resolvedOptions().timeZone}`;
+
+            // עדכון כרטיסי הערים בעולם
+            updateCitiesGrid(now);
+        }
+
+        // יצירת ועדכון רשת שעוני הערים
+        function updateCitiesGrid(now) {
+            const grid = document.getElementById('citiesGrid');
+            
+            // שמירת המיקום של גלילת הדפדפן שלא תקפוץ בעת עדכון
+            const currentScrollY = window.scrollY;
+
+            // בנייה מחדש רק של הערכים שמשתנים כדי למנוע הבהובים
+            activeCityIds.forEach(id => {
+                const city = ALL_CITIES.find(c => c.id === id);
+                if (!city) return;
+
+                // חישוב זמן נוכחי באזור היעד
+                let cityTimeStr, cityDateStr;
+                try {
+                    cityTimeStr = now.toLocaleTimeString('he-IL', {
+                        timeZone: city.timezone,
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        second: '2-digit',
+                        hour12: false
+                    });
+                    cityDateStr = now.toLocaleDateString('he-IL', {
+                        timeZone: city.timezone,
+                        month: 'short',
+                        day: 'numeric'
+                    });
+                } catch (e) {
+                    cityTimeStr = '--:--:--';
+                    cityDateStr = '---';
+                }
+
+                // חישוב הפרש שעות מהזמן המקומי
+                const localOffset = now.getTimezoneOffset(); // בדקות
+                
+                // שיטה מדויקת לקבלת ההפרש דרך עיצוב זמנים
+                const tempLocal = new Date(now.toLocaleString('en-US', { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }));
+                const tempTarget = new Date(now.toLocaleString('en-US', { timeZone: city.timezone }));
+                const diffMs = tempTarget - tempLocal;
+                const diffHours = Math.round(diffMs / (1000 * 60 * 60));
+                
+                let diffText = '';
+                if (diffHours === 0) {
+                    diffText = 'אותו זמן כמו מקומי';
+                } else if (diffHours > 0) {
+                    diffText = `+${diffHours} שעות ממקומי`;
+                } else {
+                    diffText = `${diffHours} שעות ממקומי`;
+                }
+
+                let card = document.getElementById(`city-card-${id}`);
+                if (!card) {
+                    // יצירת הכרטיס אם אינו קיים עדיין
+                    card = document.createElement('div');
+                    card.id = `city-card-${id}`;
+                    card.className = "bg-slate-50 dark:bg-slate-950/60 border border-slate-100 dark:border-slate-800/60 rounded-2xl p-4 flex justify-between items-center relative overflow-hidden transition-all hover:border-slate-200 dark:hover:border-slate-700";
+                    
+                    card.innerHTML = `
+                        <div class="flex flex-col gap-1">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xl">${city.flag}</span>
+                                <h3 class="font-bold text-slate-900 dark:text-white">${city.name}</h3>
+                            </div>
+                            <span class="text-xs text-slate-400 dark:text-slate-500">${city.country} • ${diffText}</span>
+                            <span class="text-xs text-slate-400 dark:text-slate-500">${cityDateStr}</span>
+                        </div>
+                        <div class="flex flex-col items-end gap-2">
+                            <span class="digital-font text-2xl font-bold text-slate-800 dark:text-slate-200" id="time-val-${id}">${cityTimeStr}</span>
+                            <button onclick="removeCity('${id}')" class="text-xs text-rose-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/10 px-2 py-1 rounded-lg transition-colors" title="הסר עיר">הסרה</button>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                } else {
+                    // עדכון ערכים קיימים
+                    document.getElementById(`time-val-${id}`).innerText = cityTimeStr;
+                }
+            });
+
+            // הסרת כרטיסים שכבר אינם ברשימת הפעילים
+            Array.from(grid.children).forEach(child => {
+                const id = child.id.replace('city-card-', '');
+                if (!activeCityIds.includes(id)) {
+                    child.remove();
+                }
+            });
+        }
+
+        // הוספת עיר חדשה לרשימת המעקב
+        function addCity(cityId) {
+            if (!activeCityIds.includes(cityId)) {
+                activeCityIds.push(cityId);
+                // עדכון מיידי של הממשק
+                updateClocks();
+                initConverter(); 
+            }
+            toggleCityDropdown(false);
+        }
+
+        // הסרת עיר מרשימת המעקב
+        function removeCity(cityId) {
+            activeCityIds = activeCityIds.filter(id => id !== cityId);
+            updateClocks();
+            initConverter();
+        }
+
+        // ניהול תפריט חיפוש והוספת עיר
+        function toggleCityDropdown(forceState) {
+            const dropdown = document.getElementById('cityDropdown');
+            if (forceState !== undefined) {
+                if (forceState) dropdown.classList.remove('hidden');
+                else dropdown.classList.add('hidden');
+            } else {
+                dropdown.classList.toggle('hidden');
+            }
+            if (!dropdown.classList.contains('hidden')) {
+                document.getElementById('citySearch').focus();
+            }
+        }
+
+        // יצירת רשימת האפשרויות בתפריט הוספת עיר
+        function buildCitySelectionList() {
+            const listOptions = document.getElementById('cityListOptions');
+            listOptions.innerHTML = '';
+
+            ALL_CITIES.forEach(city => {
+                const li = document.createElement('li');
+                li.className = "flex items-center justify-between p-3 hover:bg-slate-50 dark:hover:bg-slate-700/50 cursor-pointer transition-colors";
+                li.setAttribute('data-search', city.name + ' ' + city.country);
+                li.onclick = () => addCity(city.id);
+
+                li.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <span>${city.flag}</span>
+                        <div>
+                            <div class="font-bold text-sm text-slate-800 dark:text-slate-200">${city.name}</div>
+                            <div class="text-xs text-slate-400">${city.country}</div>
+                        </div>
+                    </div>
+                    <i data-lucide="plus" class="w-4 h-4 text-slate-400"></i>
+                `;
+                listOptions.appendChild(li);
+            });
+            lucide.createIcons();
+        }
+
+        // סינון רשימת הערים בחיפוש
+        function filterCities() {
+            const searchVal = document.getElementById('citySearch').value.toLowerCase();
+            const options = document.getElementById('cityListOptions').children;
+
+            Array.from(options).forEach(opt => {
+                const searchData = opt.getAttribute('data-search');
+                if (searchData.includes(searchVal)) {
+                    opt.style.display = 'flex';
+                } else {
+                    opt.style.display = 'none';
+                }
+            });
+        }
+
+        // סגירת תפריטים קופצים בלחיצה מחוץ אליהם
+        window.addEventListener('click', (e) => {
+            const dropdown = document.getElementById('cityDropdown');
+            if (!dropdown.contains(e.target) && !e.target.closest('button')?.onclick?.toString().includes('toggleCityDropdown')) {
+                toggleCityDropdown(false);
+            }
+        });
+
+        // --- ממיר זמנים ומתכנן פגישות דינמי ---
+        function initConverter() {
+            const resultsDiv = document.getElementById('converterResults');
+            resultsDiv.innerHTML = '';
+
+            if (activeCityIds.length === 0) {
+                resultsDiv.innerHTML = `<div class="text-center text-sm text-slate-400 p-4">אנא בחר ערים למעקב כדי להשוות ביניהן</div>`;
+                return;
+            }
+
+            activeCityIds.forEach(id => {
+                const city = ALL_CITIES.find(c => c.id === id);
+                if (!city) return;
+
+                const row = document.createElement('div');
+                row.className = "flex justify-between items-center py-2 border-b border-slate-100 dark:border-slate-800 last:border-0";
+                row.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <span>${city.flag}</span>
+                        <span class="font-semibold text-sm text-slate-800 dark:text-slate-200">${city.name}</span>
+                    </div>
+                    <span id="convert-val-${id}" class="digital-font font-bold text-slate-900 dark:text-white text-lg">12:00</span>
+                `;
+                resultsDiv.appendChild(row);
+            });
+
+            // הפעלת המרה מיידית לפי הערך הקיים בסליידר
+            const sliderVal = document.getElementById('timeConverterSlider').value;
+            convertTime(sliderVal);
+        }
+
+        function convertTime(minutesOffset) {
+            // חישוב שעה ודקות לפי הסליידר (מתוך 1440 דקות ביממה)
+            const hours = Math.floor(minutesOffset / 60);
+            const minutes = minutesOffset % 60;
+            
+            // יצירת אובייקט זמן ביום הנוכחי עם השעה המדומה
+            const baseTime = new Date();
+            baseTime.setHours(hours, minutes, 0, 0);
+
+            // תצוגת השעה המדומה המקומית
+            const localFormatted = baseTime.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit', hour12: false });
+            document.getElementById('converterLocalTimeText').innerText = localFormatted;
+
+            // המרה לכל אחת מהערים הפעילות
+            activeCityIds.forEach(id => {
+                const city = ALL_CITIES.find(c => c.id === id);
+                if (!city) return;
+
+                let cityTimeStr;
+                try {
+                    cityTimeStr = baseTime.toLocaleTimeString('he-IL', {
+                        timeZone: city.timezone,
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        hour12: false
+                    });
+                } catch(e) {
+                    cityTimeStr = '--:--';
+                }
+
+                const element = document.getElementById(`convert-val-${id}`);
+                if (element) {
+                    element.innerText = cityTimeStr;
+                }
+            });
+        }
+
+
+        // --- שעון עצר (Stopwatch) ולוגיקת סיבובים ---
+        let stopwatchInterval = null;
+        let stopwatchStartTime = 0;
+        let stopwatchElapsedTime = 0;
+        let stopwatchLapsCount = 1;
+
+        function toggleStopwatch() {
+            const btn = document.getElementById('stopwatchBtn');
+            const lapBtn = document.getElementById('stopwatchLapBtn');
+            
+            if (stopwatchInterval) {
+                // עצירה
+                clearInterval(stopwatchInterval);
+                stopwatchInterval = null;
+                stopwatchElapsedTime += Date.now() - stopwatchStartTime;
+                btn.innerHTML = `<i data-lucide="play" class="w-4 h-4"></i> המשך`;
+                lapBtn.disabled = true;
+            } else {
+                // הפעלה
+                stopwatchStartTime = Date.now();
+                stopwatchInterval = setInterval(updateStopwatchDisplay, 10);
+                btn.innerHTML = `<i data-lucide="pause" class="w-4 h-4"></i> עצירה`;
+                lapBtn.disabled = false;
+            }
+            lucide.createIcons();
+        }
+
+        function updateStopwatchDisplay() {
+            const currentElapsed = stopwatchElapsedTime + (Date.now() - stopwatchStartTime);
+            document.getElementById('stopwatchDisplay').innerText = formatMsToTime(currentElapsed);
+        }
+
+        function formatMsToTime(duration) {
+            let milliseconds = Math.floor((duration % 1000) / 10);
+            let seconds = Math.floor((duration / 1000) % 60);
+            let minutes = Math.floor((duration / (1000 * 60)) % 60);
+            let hours = Math.floor((duration / (1000 * 60 * 60)) % 24);
+
+            hours = (hours < 10) ? "0" + hours : hours;
+            minutes = (minutes < 10) ? "0" + minutes : minutes;
+            seconds = (seconds < 10) ? "0" + seconds : seconds;
+            milliseconds = (milliseconds < 10) ? "0" + milliseconds : milliseconds;
+
+            return `${hours}:${minutes}:${seconds}.${milliseconds}`;
+        }
+
+        function resetStopwatch() {
+            clearInterval(stopwatchInterval);
+            stopwatchInterval = null;
+            stopwatchElapsedTime = 0;
+            stopwatchStartTime = 0;
+            stopwatchLapsCount = 1;
+            document.getElementById('stopwatchDisplay').innerText = "00:00:00.00";
+            document.getElementById('stopwatchLaps').innerHTML = "";
+            
+            const btn = document.getElementById('stopwatchBtn');
+            btn.innerHTML = `<i data-lucide="play" class="w-4 h-4"></i> להתחלה`;
+            document.getElementById('stopwatchLapBtn').disabled = true;
+            lucide.createIcons();
+        }
+
+        function lapStopwatch() {
+            const currentElapsed = stopwatchElapsedTime + (Date.now() - stopwatchStartTime);
+            const lapsContainer = document.getElementById('stopwatchLaps');
+            
+            const lapItem = document.createElement('div');
+            lapItem.className = "flex justify-between py-1.5 text-xs text-slate-500 dark:text-slate-400";
+            lapItem.innerHTML = `
+                <span>סיבוב ${stopwatchLapsCount}</span>
+                <span class="font-bold digital-font text-slate-800 dark:text-slate-200">${formatMsToTime(currentElapsed)}</span>
+            `;
+            lapsContainer.insertBefore(lapItem, lapsContainer.firstChild);
+            stopwatchLapsCount++;
+        }
+
+
+        // --- טיימר / ספירה לאחור (Timer) ---
+        let timerInterval = null;
+        let timerTotalSeconds = 0;
+        let timerRemainingSeconds = 0;
+
+        function toggleTimer() {
+            const startBtn = document.getElementById('timerStartBtn');
+            const resetBtn = document.getElementById('timerResetBtn');
+            const setupDiv = document.getElementById('timerSetup');
+            const runDiv = document.getElementById('timerRunningDisplay');
+
+            if (timerInterval) {
+                // השהייה
+                clearInterval(timerInterval);
+                timerInterval = null;
+                startBtn.innerHTML = `<i data-lucide="play" class="w-4 h-4"></i> המשך`;
+            } else {
+                // התחלה ראשונה או המשך
+                if (timerRemainingSeconds === 0) {
+                    const h = parseInt(document.getElementById('timerHours').value) || 0;
+                    const m = parseInt(document.getElementById('timerMinutes').value) || 0;
+                    const s = parseInt(document.getElementById('timerSeconds').value) || 0;
+                    
+                    timerTotalSeconds = (h * 3600) + (m * 60) + s;
+                    timerRemainingSeconds = timerTotalSeconds;
+
+                    if (timerTotalSeconds <= 0) return; // מניעת הפעלה על זמן 0
+                }
+
+                setupDiv.classList.add('hidden');
+                runDiv.classList.remove('hidden');
+                resetBtn.classList.remove('hidden');
+
+                timerInterval = setInterval(updateTimerTick, 1000);
+                updateTimerUI();
+                startBtn.innerHTML = `<i data-lucide="pause" class="w-4 h-4"></i> השהייה`;
+            }
+            lucide.createIcons();
+        }
+
+        function updateTimerTick() {
+            if (timerRemainingSeconds > 0) {
+                timerRemainingSeconds--;
+                updateTimerUI();
+            } else {
+                // סיום הטיימר
+                clearInterval(timerInterval);
+                timerInterval = null;
+                triggerNotification();
+                resetTimer();
+            }
+        }
+
+        function updateTimerUI() {
+            const h = Math.floor(timerRemainingSeconds / 3600);
+            const m = Math.floor((timerRemainingSeconds % 3600) / 60);
+            const s = timerRemainingSeconds % 60;
+
+            const formatted = `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+            document.getElementById('timerCountdown').innerText = formatted;
+
+            // עדכון פס התקדמות
+            const progressPercent = (timerRemainingSeconds / timerTotalSeconds) * 100;
+            document.getElementById('timerProgress').style.width = `${progressPercent}%`;
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            timerRemainingSeconds = 0;
+            timerTotalSeconds = 0;
+
+            document.getElementById('timerSetup').classList.remove('hidden');
+            document.getElementById('timerRunningDisplay').classList.add('hidden');
+            document.getElementById('timerResetBtn').classList.add('hidden');
+            
+            const startBtn = document.getElementById('timerStartBtn');
+            startBtn.innerHTML = `<i data-lucide="play" class="w-4 h-4"></i> התחלה`;
+            lucide.createIcons();
+        }
+
+        // החלפה בין לשוניות (סטופר לעומת טיימר)
+        function switchUtilityTab(tabName) {
+            const stopwatchTab = document.getElementById('btnTabStopwatch');
+            const timerTab = document.getElementById('btnTabTimer');
+            const stopwatchSec = document.getElementById('stopwatchSection');
+            const timerSec = document.getElementById('timerSection');
+
+            if (tabName === 'stopwatch') {
+                stopwatchTab.className = "flex-1 py-2 text-center font-bold text-brand-500 border-b-2 border-brand-500 transition-all";
+                timerTab.className = "flex-1 py-2 text-center font-bold text-slate-400 dark:text-slate-500 border-b-2 border-transparent hover:text-slate-600 dark:hover:text-slate-300 transition-all";
+                stopwatchSec.classList.remove('hidden');
+                timerSec.classList.add('hidden');
+            } else {
+                timerTab.className = "flex-1 py-2 text-center font-bold text-brand-500 border-b-2 border-brand-500 transition-all";
+                stopwatchTab.className = "flex-1 py-2 text-center font-bold text-slate-400 dark:text-slate-500 border-b-2 border-transparent hover:text-slate-600 dark:hover:text-slate-300 transition-all";
+                timerSec.classList.remove('hidden');
+                stopwatchSec.classList.add('hidden');
+            }
+        }
+
+
+        // --- מערכת התראות מובנית לטיימר ---
+        function triggerNotification() {
+            const alertBox = document.getElementById('notificationAlert');
+            alertBox.classList.remove('translate-y-32', 'opacity-0');
+            alertBox.classList.add('translate-y-0', 'opacity-100');
+            
+            // השמעת צליל ביפ בסיסי מובנה בעזרת ה-Web Audio API (מבטיח עבודה אופליין ללא קבצי שמע חיצוניים!)
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                
+                // יצירת 3 צפצופים עוקבים
+                [0, 300, 600].forEach(delay => {
+                    setTimeout(() => {
+                        const oscillator = audioCtx.createOscillator();
+                        const gainNode = audioCtx.createGain();
+                        oscillator.connect(gainNode);
+                        gainNode.connect(audioCtx.destination);
+                        oscillator.type = 'sine';
+                        oscillator.frequency.value = 880; // תדר גבוה וברור
+                        gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                        oscillator.start();
+                        oscillator.stop(audioCtx.currentTime + 0.15); // צפצוף קצר
+                    }, delay);
+                });
+            } catch (e) {
+                console.log("Audio not supported or interaction needed.");
+            }
+        }
+
+        function dismissNotification() {
+            const alertBox = document.getElementById('notificationAlert');
+            alertBox.classList.remove('translate-y-0', 'opacity-100');
+            alertBox.classList.add('translate-y-32', 'opacity-0');
+        }
+
+
+        // --- אתחול היישום בעת טעינת הדף ---
+        window.onload = function() {
+            // טעינת רשימת הבחירה של הערים
+            buildCitySelectionList();
+            
+            // עדכון ראשוני והפעלת הלולאה הרציפה
+            updateClocks();
+            setInterval(updateClocks, 1000);
+
+            // אתחול כלי המרת הזמנים
+            initConverter();
+
+            // טעינת האייקונים
+            lucide.createIcons();
+        };
+    </script>
+</body>
+</html>
